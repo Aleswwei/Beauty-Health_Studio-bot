@@ -339,7 +339,8 @@ async def reply_wellness(message: Message, state: FSMContext):
 @router.message(F.text == "📋 Мои записи")
 async def reply_my_bookings(message: Message, state: FSMContext):
     await state.clear()
-    bookings = db.get_user_bookings(message.from_user.id)
+    phone = client_phones.get(message.from_user.id, "")
+    bookings = db.get_user_bookings(message.from_user.id, phone)
     if not bookings:
         await replace_screen(
             message.bot,
@@ -1215,7 +1216,8 @@ async def cancel_booking_to_catalog(callback: CallbackQuery, state: FSMContext):
 @router.callback_query(F.data == "my_bookings")
 async def my_bookings(callback: CallbackQuery):
     await callback.answer()
-    bookings = db.get_user_bookings(callback.from_user.id)
+    phone = client_phones.get(callback.from_user.id, "")
+    bookings = db.get_user_bookings(callback.from_user.id, phone)
     if not bookings:
         await replace_screen(
             callback.bot,
